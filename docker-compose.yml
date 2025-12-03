@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  25rp18901_db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: 25rp18901_shareride_db
+      MYSQL_USER: 25rp18901_user
+      MYSQL_PASSWORD: shareridepass
+    volumes:
+      - db_data:/var/lib/mysql
+
+  25rp18901_web:
+    build: .
+    depends_on:
+      - 25rp18901_db
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: 25rp18901_db
+      DB_NAME: 25rp18901_shareride_db
+      DB_USER: 25rp18901_user
+      DB_PASSWORD: shareridepass
+
+  25rp18901_phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: 25rp18901_db
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    depends_on:
+      - 25rp18901_db
+
+volumes:
+  db_data:
+    driver: local
